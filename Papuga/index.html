@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Papuga</title>
+<style>
+:root{
+  --sea:#0e6e8c; --sea2:#0a4f66; --sand:#fff6e3; --ink:#1d2b36; --muted:#5b6b78;
+  --parrot:#2bb673; --red:#e8483f; --yellow:#ffc531; --card:#ffffff; --line:#e6dcc6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;background:var(--sand);color:var(--ink);
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);overflow-x:hidden}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+.screen{display:none;max-width:1100px;margin:0 auto;padding:14px 0 40px}
+.screen.on{display:block}
+header.bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+header.bar h1,header.bar h2{margin:0;flex:1;font-size:1.5rem}
+.back{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-size:1.2rem}
+.pill{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.95rem}
+.pill.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.hero{text-align:center;padding:18px 0 6px}
+.hero .bird{font-size:5rem;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.hero h1{font-size:2.4rem;margin:6px 0 2px;color:var(--sea2)}
+.hero p{margin:0;color:var(--muted)}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 10px;text-align:center;
+  box-shadow:0 4px 0 var(--line);transition:transform .1s}
+.tile:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.tile .big{font-size:2.6rem;font-weight:800;color:var(--sea2)}
+.tile .sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+.tile .stars{margin-top:6px;font-size:1rem;letter-spacing:2px;min-height:1.2em}
+.langs .tile .big{font-size:3rem}
+.flag-ca{display:inline-block;width:56px;height:38px;border-radius:6px;vertical-align:middle;
+  background:repeating-linear-gradient(#fcdd09 0 4.2px,#da121a 4.2px 8.4px)}
+.section-title{margin:22px 0 10px;font-size:1.15rem;color:var(--muted)}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:14px}
+.word-card{text-align:center;padding:18px 10px}
+.word-card .emo{font-size:4.6rem;line-height:1.1}
+.word-card .word{font-size:3rem;font-weight:800;letter-spacing:.5px;margin-top:6px;word-break:break-word}
+.word-card .word.hidden-read{filter:none}
+.word-card .gloss{color:var(--muted);margin-top:4px;min-height:1.2em}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:700px){.duo{grid-template-columns:1fr}}
+.boxlabel{font-weight:700;color:var(--sea2);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mouth svg{width:100%;height:auto;display:block;border-radius:14px;background:#fde3d6}
+.tip{font-size:1rem;line-height:1.35;margin-top:8px}
+.tip .bee{display:inline-block;animation:buzz .25s linear infinite}
+@keyframes buzz{50%{transform:translateX(2px) rotate(8deg)}}
+.cam{position:relative;aspect-ratio:4/3;background:#203040;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam .ph{color:#cfe3ee;text-align:center;padding:10px}
+.cam .guide{position:absolute;left:50%;top:58%;width:42%;height:24%;transform:translate(-50%,-50%);
+  border:3px dashed rgba(255,255,255,.65);border-radius:50%;pointer-events:none}
+.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn{border-radius:20px;padding:16px 22px;font-size:1.3rem;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.18);min-width:150px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn.listen{background:var(--yellow)}
+.btn.rec{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.btn.rec.live{animation:pulse 1s infinite}
+.btn.rec .prog{position:absolute;left:0;bottom:0;height:6px;background:#fff;width:0}
+@keyframes pulse{50%{filter:brightness(1.25)}}
+.btn.next{background:var(--sea);color:#fff}
+.btn.ok{background:var(--parrot);color:#fff}
+.btn.again{background:#fff;border:3px solid var(--line)}
+.btn.small{padding:10px 14px;font-size:1rem;min-width:0;border-radius:14px}
+.result{margin-top:16px;display:none}
+.result.on{display:block}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.cmp{grid-template-columns:1fr}}
+.cmp .side{border-radius:18px;padding:14px;text-align:center;border:3px solid var(--line);background:#fff;transition:all .2s}
+.cmp .side.play{border-color:var(--sea);background:#e7f6fb;transform:scale(1.03)}
+.cmp .side h3{margin:0 0 6px;font-size:1.15rem}
+.cmp .side .say{font-size:1.6rem;font-weight:800}
+.status{text-align:center;font-size:1.15rem;margin-top:12px;min-height:1.5em;color:var(--sea2);font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.dots i.done{background:var(--parrot)}
+.dots i.cur{background:var(--sea);transform:scale(1.3)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;
+  font-size:1rem;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+.toast.on{opacity:.95}
+.candle{font-size:5rem;text-align:center;position:relative;height:150px}
+.flame{position:absolute;left:50%;top:6px;width:26px;height:44px;margin-left:-13px;border-radius:50% 50% 45% 45%;
+  background:radial-gradient(circle at 50% 70%,#fff6a8,#ffb000 55%,#ff5a00);animation:flick .3s infinite alternate;transform-origin:50% 100%}
+.flame.out{display:none}
+@keyframes flick{to{transform:scale(.92,1.06) skewX(3deg)}}
+.meter{height:14px;background:#eee;border-radius:8px;overflow:hidden;margin-top:8px}
+.meter div{height:100%;width:0;background:var(--sea);transition:width .05s}
+.counter{font-size:2rem;font-weight:800;text-align:center;margin-top:8px}
+.note{font-size:.85rem;color:var(--muted);margin-top:16px;text-align:center}
+.settings{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:8}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="hero">
+    <div class="bird">🦜</div>
+    <h1>Papuga</h1>
+    <p data-t="tagline"></p>
+  </div>
+  <div class="section-title" data-t="chooseLang"></div>
+  <div class="grid langs" id="langGrid"></div>
+  <div class="section-title" data-t="warmup"></div>
+  <div class="grid">
+    <button class="tile" id="toGym"><div class="big">👅</div><div class="sub" data-t="gymTitle"></div></button>
+  </div>
+  <div class="settings">
+    <span data-t="uiLang"></span>
+    <button class="pill" data-ui="fr">Français</button>
+    <button class="pill" data-ui="pl">Polski</button>
+  </div>
+  <p class="note" data-t="disclaimer"></p>
+</section>
+
+<!-- SOUNDS -->
+<section id="sounds" class="screen">
+  <header class="bar"><button class="back" data-go="home">←</button><h2 id="soundsTitle"></h2></header>
+  <div class="grid" id="soundGrid"></div>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice" class="screen">
+  <header class="bar">
+    <button class="back" data-go="sounds">←</button>
+    <h2 id="pTitle"></h2>
+    <div class="chips">
+      <button class="pill" id="modeRepeat" data-t="modeRepeat"></button>
+      <button class="pill" id="modeRead" data-t="modeRead"></button>
+    </div>
+  </header>
+  <div class="chips" id="levelChips"></div>
+
+  <div class="panel word-card" style="margin-top:12px">
+    <div class="emo" id="wEmo"></div>
+    <div class="word" id="wText"></div>
+    <div class="gloss" id="wGloss"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn listen" id="btnListen">🔊 <span data-t="listen"></span></button>
+    <button class="btn rec" id="btnRec">🎙️ <span id="recLabel" data-t="record"></span><span class="prog" id="recProg"></span></button>
+  </div>
+  <div class="status" id="status"></div>
+
+  <div class="result" id="result">
+    <div class="cmp">
+      <div class="side" id="sideKid"><h3>🧒 <span data-t="youSaid"></span></h3><div class="say">🎧</div>
+        <button class="btn small again" id="replayKid" style="margin-top:8px">▶</button></div>
+      <div class="side" id="sideModel"><h3>🦜 <span data-t="shouldSay"></span></h3><div class="say" id="modelSay"></div>
+        <button class="btn small again" id="replayModel" style="margin-top:8px">▶</button></div>
+    </div>
+    <div class="controls">
+      <button class="btn ok" id="rateOk">👍 <span data-t="good"></span></button>
+      <button class="btn again" id="rateAgain">🔁 <span data-t="again"></span></button>
+      <button class="btn next" id="btnNext"><span data-t="next"></span> ➜</button>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+
+  <div class="duo">
+    <div class="panel mouth">
+      <div class="boxlabel"><span data-t="howTongue"></span><button class="btn small again" id="replayAnim">▶</button></div>
+      <div id="mouthHost"></div>
+      <div class="tip" id="artTip"></div>
+    </div>
+    <div class="panel">
+      <div class="boxlabel"><span data-t="mirror"></span><button class="btn small again" id="camBtn">📷</button></div>
+      <div class="cam" id="camBox"><div class="ph" data-t="camOff"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- GYM LIST -->
+<section id="gym" class="screen">
+  <header class="bar"><button class="back" data-go="home">←</button><h2 data-t="gymTitle"></h2></header>
+  <div class="grid" id="gymGrid"></div>
+</section>
+
+<!-- GYM EXERCISE -->
+<section id="gymEx" class="screen">
+  <header class="bar"><button class="back" data-go="gym">←</button><h2 id="gxTitle"></h2></header>
+  <div class="panel tip" id="gxDesc" style="font-size:1.15rem"></div>
+  <div class="duo">
+    <div class="panel mouth" id="gxMouthPanel">
+      <div class="boxlabel"><span data-t="model"></span></div>
+      <div id="gxMouthHost"></div>
+      <div id="gxCandle" style="display:none">
+        <div class="candle"><div class="flame" id="flame"></div><div style="padding-top:40px">🕯️</div></div>
+        <div class="meter"><div id="meterBar"></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="boxlabel"><span data-t="mirror"></span><button class="btn small again" id="gxCamBtn">📷</button></div>
+      <div class="cam" id="gxCamBox"><div class="ph" data-t="camOff"></div></div>
+    </div>
+  </div>
+  <div class="counter" id="gxCount"></div>
+  <div class="controls">
+    <button class="btn ok" id="gxDone">✔ <span data-t="done"></span></button>
+    <button class="btn listen" id="gxStart" style="display:none">🌬️ <span data-t="blowStart"></span></button>
+  </div>
+</section>
+
+<audio id="player" playsinline></audio>
+<div class="toast" id="toast"></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+/* ===================== TEXTS ===================== */
+const T = {
+ fr:{tagline:"Écoute, répète, compare : mieux prononcer en jouant",chooseLang:"Choisis la langue à travailler",warmup:"Échauffement de la bouche",
+  gymTitle:"Gymnastique de la langue",uiLang:"Langue de l'interface :",
+  disclaimer:"Outil d'entraînement à la maison, en complément d'un orthophoniste / logopède. Il ne pose pas de diagnostic. Rien n'est envoyé sur internet : la voix et la caméra restent sur l'appareil.",
+  modeRepeat:"🔁 Répéter",modeRead:"📖 Lire",listen:"Écouter",record:"Parler",stop:"Stop",youSaid:"Tu as dit",shouldSay:"Il fallait dire",
+  good:"Bien dit !",again:"Encore",next:"Suivant",howTongue:"👅 Où placer la langue",mirror:"🪞 Miroir",model:"🦜 Modèle",
+  camOff:"Touche 📷 pour te voir dans le miroir",
+  lvl:{s:"Syllabes",w:"Mots",p:"Paires",f:"Phrases"},
+  stListen:"Écoute bien…",stYourTurn:"À toi ! Touche 🎙️ et répète.",stReadTurn:"Lis le mot, puis touche 🎙️ et dis-le.",stRec:"Je t'écoute…",
+  stKid:"🧒 Voilà ce que tu as dit…",stModel:"🦜 Et voilà ce qu'il fallait dire…",stCompare:"Compare ! C'était pareil ?",
+  stEnd:"Bravo, série terminée ! 🎉",noMic:"Le micro n'est pas disponible. Autorise le micro dans Safari (aA ▸ Réglages du site).",
+  noCam:"La caméra n'est pas disponible.",noVoice:"Pas de voix pour cette langue : Réglages ▸ Accessibilité ▸ Contenu énoncé ▸ Voix.",
+  tapPlay:"Touche ▶ pour écouter",done:"Fait",blowStart:"Commencer",blowOut:"Bougie éteinte ! Bravo 🎉",
+  voiced:"la gorge vibre (pose ta main dessus)",soundsOf:"Sons –",reps:"répétitions"},
+ pl:{tagline:"Słuchaj, powtarzaj, porównuj – mów pięknie przez zabawę",chooseLang:"Wybierz język",warmup:"Rozgrzewka buzi",
+  gymTitle:"Gimnastyka języka",uiLang:"Język aplikacji:",
+  disclaimer:"Ćwiczenia w domu jako uzupełnienie terapii logopedycznej. Aplikacja nie stawia diagnozy. Nic nie jest wysyłane do internetu: głos i kamera zostają na urządzeniu.",
+  modeRepeat:"🔁 Powtarzaj",modeRead:"📖 Czytaj",listen:"Słuchaj",record:"Mów",stop:"Stop",youSaid:"Powiedziałeś",shouldSay:"Trzeba było",
+  good:"Dobrze!",again:"Jeszcze raz",next:"Dalej",howTongue:"👅 Gdzie jest język",mirror:"🪞 Lusterko",model:"🦜 Wzór",
+  camOff:"Dotknij 📷, żeby zobaczyć się w lusterku",
+  lvl:{s:"Sylaby",w:"Wyrazy",p:"Pary",f:"Zdania"},
+  stListen:"Posłuchaj…",stYourTurn:"Teraz ty! Dotknij 🎙️ i powtórz.",stReadTurn:"Przeczytaj, potem dotknij 🎙️ i powiedz.",stRec:"Słucham…",
+  stKid:"🧒 Tak powiedziałeś…",stModel:"🦜 A tak trzeba było…",stCompare:"Porównaj! Tak samo?",
+  stEnd:"Brawo, koniec serii! 🎉",noMic:"Mikrofon niedostępny. Zezwól na mikrofon w Safari.",
+  noCam:"Kamera niedostępna.",noVoice:"Brak głosu dla tego języka: Ustawienia ▸ Dostępność ▸ Mowa ▸ Głosy.",
+  tapPlay:"Dotknij ▶, żeby posłuchać",done:"Zrobione",blowStart:"Start",blowOut:"Świeczka zgasła! Brawo 🎉",
+  voiced:"gardło drży (połóż rękę na szyi)",soundsOf:"Głoski –",reps:"powtórzeń"}
+};
+
+/* ===================== ARTICULATION ===================== */
+// tongue = 9 points: root-bottom, root-top, back, dorsum, blade, TIP, under-tip, floor-front, floor-back
+const REST=[[95,192],[102,140],[135,120],[175,114],[210,124],[224,138],[216,152],[195,164],[150,174]];
+const L_PTS=[[95,192],[102,138],[140,120],[180,116],[214,104],[226,95],[216,110],[195,160],[150,172]];
+const ART={
+ rest:{pts:REST,jaw:3,out:0,smile:0,ld:0},
+ s:{pts:[[95,192],[102,136],[138,114],[178,106],[216,110],[229,128],[220,146],[195,160],[150,172]],jaw:1,out:0,smile:1,ld:0,air:"M231,121 L284,121"},
+ sz:{pts:[[95,192],[102,138],[138,118],[176,121],[208,106],[223,98],[214,114],[195,158],[150,172]],jaw:4,out:1,smile:0,ld:0,air:"M226,107 L286,115"},
+ th:{pts:[[95,192],[102,136],[138,116],[180,112],[226,123],[256,127],[241,134],[200,160],[150,172]],jaw:8,out:0,smile:0,ld:0,air:"M258,125 L290,125"},
+ w:{pts:REST,jaw:3,out:0,smile:0,ld:1,air:"M246,121 L288,122"},
+ l:{pts:L_PTS,jaw:9,out:0,smile:0,ld:0},
+ r:{pts:L_PTS,jaw:8,out:0,smile:0,ld:0,trill:true,air:"M229,104 L286,118"},
+ ny:{pts:[[95,192],[102,126],[140,96],[180,86],[214,106],[227,134],[218,148],[195,162],[150,172]],jaw:4,out:0,smile:0,ld:0},
+ p2:{pts:[[95,192],[102,132],[138,104],[168,86],[192,80],[201,90],[190,104],[180,158],[150,172]],jaw:10,out:0,smile:0,ld:0},
+ out:{pts:[[95,192],[102,136],[140,118],[185,116],[240,124],[278,130],[263,140],[205,162],[150,174]],jaw:15,out:0,smile:0,ld:0},
+ open:{pts:REST,jaw:13,out:0,smile:0,ld:0},
+ smile:{pts:REST,jaw:2,out:0,smile:1,ld:0},
+ kiss:{pts:REST,jaw:2,out:1,smile:0,ld:0},
+ lopen:{pts:L_PTS,jaw:14,out:0,smile:0,ld:0},
+ click:{pts:[[95,192],[102,126],[140,96],[180,84],[214,94],[226,95],[216,110],[195,160],[150,172]],jaw:8,out:0,smile:0,ld:0}
+};
+const ART_TIP={
+ s:{fr:"Dents rapprochées, grand sourire. Le bout de la langue se cache derrière les dents du bas. L'air sort au milieu, comme un serpent : ssss.",
+    pl:"Zęby zbliżone, uśmiech. Czubek języka schowany za dolnymi zębami. Powietrze leci środkiem: ssss jak wąż."},
+ sz:{fr:"Lèvres en avant comme pour un bisou. La langue monte derrière les dents du haut, vers la petite bosse du palais, sans la toucher : chhhh comme un train.",
+    pl:"Usta w dzióbek. Język do góry, za górne zęby, na wałek dziąsłowy – nie dotyka: szszsz jak pociąg."},
+ th:{fr:"En espagnol (z, ce, ci), ici c'est correct : le bout de la langue se pose ENTRE les dents.",
+    pl:"Po hiszpańsku (z, ce, ci) czubek języka jest MIĘDZY zębami – tu to jest dobrze!"},
+ w:{fr:"La lèvre du bas touche les dents du haut. La langue se repose. vvvv",
+    pl:"Dolna warga dotyka górnych zębów. Język odpoczywa. wwww"},
+ l:{fr:"Bouche ouverte. Le bout de la langue se colle en haut, derrière les dents du haut.",
+    pl:"Buzia otwarta. Czubek języka przyklejony za górnymi zębami."},
+ r:{fr:"Le bout de la langue tape très vite sur la bosse derrière les dents du haut : rrrr comme un moteur.",
+    pl:"Czubek języka szybko drga na wałku za górnymi zębami: rrrr jak silnik."},
+ ny:{fr:"Le milieu de la langue se colle au palais, le bout reste en bas.",
+    pl:"Środek języka przyklejony do podniebienia, czubek na dole."}
+};
+
+/* ===================== CONTENT ===================== */
+// k: s=syllables, w=words, p=pairs, f=phrases
+const SOUNDS={
+ pl:[
+  {id:"s",label:"S",art:"s",items:[
+   {k:"s",t:"sa"},{k:"s",t:"so"},{k:"s",t:"su"},{k:"s",t:"sy"},{k:"s",t:"as"},{k:"s",t:"os"},
+   {k:"w",t:"sowa",e:"🦉",g:"chouette"},{k:"w",t:"sok",e:"🧃",g:"jus"},{k:"w",t:"ser",e:"🧀",g:"fromage"},{k:"w",t:"nos",e:"👃",g:"nez"},
+   {k:"w",t:"las",e:"🌲",g:"forêt"},{k:"w",t:"autobus",e:"🚌",g:"bus"},
+   {k:"p",t:"kasa – kasza",e:"💰 🥣",g:"caisse – bouillie"},{k:"p",t:"kosa – koza",e:"🌾 🐐",g:"faux – chèvre"},
+   {k:"f",t:"Sowa siedzi w lesie.",e:"🦉🌲",g:"La chouette est dans la forêt."}]},
+  {id:"z",label:"Z",art:"s",voiced:true,items:[
+   {k:"s",t:"za"},{k:"s",t:"zo"},{k:"s",t:"zu"},{k:"s",t:"ze"},{k:"s",t:"zy"},
+   {k:"w",t:"zebra",e:"🦓",g:"zèbre"},{k:"w",t:"zamek",e:"🏰",g:"château"},{k:"w",t:"koza",e:"🐐",g:"chèvre"},
+   {k:"w",t:"zegar",e:"⏰",g:"horloge"},{k:"w",t:"zupa",e:"🍲",g:"soupe"},{k:"w",t:"wazon",e:"🏺",g:"vase"},
+   {k:"p",t:"koza – kosa",e:"🐐 🌾",g:"chèvre – faux"},{k:"p",t:"koza – kosz",e:"🐐 🧺",g:"chèvre – panier"},
+   {k:"f",t:"Zebra je zupę.",e:"🦓🍲",g:"Le zèbre mange de la soupe."}]},
+  {id:"c",label:"C",art:"s",note:{fr:"C = t + s collés : la langue touche, puis lâche l'air.",pl:"C = t + s razem: język dotyka i puszcza powietrze."},items:[
+   {k:"s",t:"ca"},{k:"s",t:"co"},{k:"s",t:"cu"},{k:"s",t:"ce"},
+   {k:"w",t:"cebula",e:"🧅",g:"oignon"},{k:"w",t:"owca",e:"🐑",g:"mouton"},{k:"w",t:"noc",e:"🌙",g:"nuit"},{k:"w",t:"cukierek",e:"🍬",g:"bonbon"},
+      {k:"f",t:"Owca je cukierek.",e:"🐑🍬",g:"Le mouton mange un bonbon."}]},
+  {id:"sz",label:"SZ",art:"sz",items:[
+   {k:"s",t:"sza"},{k:"s",t:"szo"},{k:"s",t:"szu"},{k:"s",t:"sze"},{k:"s",t:"szy"},{k:"s",t:"asz"},
+   {k:"w",t:"szafa",e:"🚪",g:"armoire"},{k:"w",t:"szalik",e:"🧣",g:"écharpe"},{k:"w",t:"kasza",e:"🥣",g:"bouillie"},
+   {k:"w",t:"mysz",e:"🐭",g:"souris"},{k:"w",t:"kapelusz",e:"🎩",g:"chapeau"},{k:"w",t:"muszla",e:"🐚",g:"coquillage"},
+   {k:"p",t:"kasa – kasza",e:"💰 🥣",g:"caisse – bouillie"},{k:"p",t:"kosz – kos",e:"🧺 🐦",g:"panier – merle"},
+   {k:"f",t:"Mysz je kaszę.",e:"🐭🥣",g:"La souris mange de la bouillie."}]},
+  {id:"zh",label:"Ż / RZ",art:"sz",voiced:true,items:[
+   {k:"s",t:"ża"},{k:"s",t:"żo"},{k:"s",t:"żu"},{k:"s",t:"że"},
+   {k:"w",t:"żaba",e:"🐸",g:"grenouille"},{k:"w",t:"żyrafa",e:"🦒",g:"girafe"},{k:"w",t:"rzeka",e:"🏞️",g:"rivière"},
+   {k:"w",t:"róża",e:"🌹",g:"rose"},{k:"w",t:"morze",e:"🌊",g:"mer"},{k:"w",t:"rzodkiewka",e:"🌱",g:"radis"},
+      {k:"f",t:"Żaba siedzi na róży.",e:"🐸🌹",g:"La grenouille est sur la rose."}]},
+  {id:"cz",label:"CZ",art:"sz",note:{fr:"CZ = t + sz collés : la langue touche en haut, puis lâche.",pl:"CZ = t + sz razem: język dotyka u góry i puszcza."},items:[
+   {k:"s",t:"cza"},{k:"s",t:"czo"},{k:"s",t:"czu"},{k:"s",t:"cze"},
+   {k:"w",t:"czapka",e:"🧢",g:"bonnet"},{k:"w",t:"czekolada",e:"🍫",g:"chocolat"},{k:"w",t:"beczka",e:"🛢️",g:"tonneau"},
+   {k:"w",t:"klucz",e:"🔑",g:"clé"},{k:"w",t:"miecz",e:"⚔️",g:"épée"},
+      {k:"f",t:"Czapka leży na beczce.",e:"🧢🛢️",g:"Le bonnet est sur le tonneau."}]},
+  {id:"w",label:"W",art:"w",voiced:true,items:[
+   {k:"s",t:"wa"},{k:"s",t:"wo"},{k:"s",t:"wu"},{k:"s",t:"we"},{k:"s",t:"wy"},
+   {k:"w",t:"woda",e:"💧",g:"eau"},{k:"w",t:"wilk",e:"🐺",g:"loup"},{k:"w",t:"krowa",e:"🐄",g:"vache"},
+   {k:"w",t:"wiewiórka",e:"🐿️",g:"écureuil"},{k:"w",t:"sowa",e:"🦉",g:"chouette"},
+   {k:"p",t:"wa – fa",e:"",g:"vibre – ne vibre pas"},
+   {k:"f",t:"Krowa pije wodę.",e:"🐄💧",g:"La vache boit de l'eau."}]},
+  {id:"r",label:"R",art:"r",voiced:true,items:[
+   {k:"s",t:"ra"},{k:"s",t:"ro"},{k:"s",t:"ru"},{k:"s",t:"re"},
+   {k:"w",t:"rak",e:"🦀",g:"écrevisse"},{k:"w",t:"ryba",e:"🐟",g:"poisson"},{k:"w",t:"rower",e:"🚲",g:"vélo"},{k:"w",t:"rakieta",e:"🚀",g:"fusée"},
+   {k:"f",t:"Rak jedzie na rowerze.",e:"🦀🚲",g:"L'écrevisse fait du vélo."}]}
+ ],
+ es:[
+  {id:"s",label:"S",art:"s",items:[
+   {k:"s",t:"sa"},{k:"s",t:"so"},{k:"s",t:"su"},{k:"s",t:"se"},
+   {k:"w",t:"sol",e:"☀️",g:"soleil"},{k:"w",t:"sopa",e:"🍲",g:"soupe"},{k:"w",t:"casa",e:"🏠",g:"maison"},{k:"w",t:"oso",e:"🐻",g:"ours"},
+   {k:"p",t:"casa – caza",e:"🏠 🏹",g:"maison – chasse"},
+   {k:"f",t:"El oso toma sopa.",e:"🐻🍲",g:"L'ours mange de la soupe."}]},
+  {id:"th",label:"Z / CE / CI",art:"th",items:[
+   {k:"s",t:"za"},{k:"s",t:"ce"},{k:"s",t:"ci"},{k:"s",t:"zo"},{k:"s",t:"zu"},
+   {k:"w",t:"zapato",e:"👞",g:"chaussure"},{k:"w",t:"cereza",e:"🍒",g:"cerise"},{k:"w",t:"taza",e:"☕",g:"tasse"},
+   {k:"w",t:"lápiz",e:"✏️",g:"crayon"},{k:"w",t:"cine",e:"🎬",g:"cinéma"},
+   {k:"p",t:"caza – casa",e:"🏹 🏠",g:"chasse – maison"},
+   {k:"f",t:"La taza tiene cerezas.",e:"☕🍒",g:"La tasse contient des cerises."}]},
+  {id:"ch",label:"CH",art:"sz",items:[
+   {k:"s",t:"cha"},{k:"s",t:"cho"},{k:"s",t:"chu"},
+   {k:"w",t:"chocolate",e:"🍫",g:"chocolat"},{k:"w",t:"coche",e:"🚗",g:"voiture"},{k:"w",t:"leche",e:"🥛",g:"lait"},{k:"w",t:"noche",e:"🌙",g:"nuit"},
+   {k:"f",t:"El coche lleva leche.",e:"🚗🥛",g:"La voiture transporte du lait."}]},
+  {id:"r",label:"R / RR",art:"r",voiced:true,items:[
+   {k:"s",t:"ra"},{k:"s",t:"rro"},{k:"s",t:"rre"},
+   {k:"w",t:"ratón",e:"🐭",g:"souris"},{k:"w",t:"perro",e:"🐶",g:"chien"},{k:"w",t:"rana",e:"🐸",g:"grenouille"},{k:"w",t:"burro",e:"🫏",g:"âne"},
+   {k:"p",t:"pero – perro",e:"🐶",g:"mais – chien"},
+   {k:"f",t:"El perro corre.",e:"🐶💨",g:"Le chien court."}]},
+  {id:"l",label:"L",art:"l",voiced:true,items:[
+   {k:"s",t:"la"},{k:"s",t:"lo"},{k:"s",t:"lu"},
+   {k:"w",t:"luna",e:"🌙",g:"lune"},{k:"w",t:"pelota",e:"⚽",g:"ballon"},{k:"w",t:"limón",e:"🍋",g:"citron"},
+   {k:"f",t:"La luna sale.",e:"🌙",g:"La lune se lève."}]}
+ ],
+ ca:[
+  {id:"s",label:"S",art:"s",items:[
+   {k:"s",t:"sa"},{k:"s",t:"so"},{k:"s",t:"su"},
+   {k:"w",t:"sol",e:"☀️",g:"soleil"},{k:"w",t:"sopa",e:"🍲",g:"soupe"},{k:"w",t:"ós",e:"🐻",g:"ours"},{k:"w",t:"sabata",e:"👞",g:"chaussure"},
+   {k:"f",t:"L'ós menja sopa.",e:"🐻🍲",g:"L'ours mange de la soupe."}]},
+  {id:"z",label:"Z (s sonora)",art:"s",voiced:true,items:[
+   {k:"s",t:"za"},{k:"s",t:"zo"},{k:"s",t:"ze"},
+   {k:"w",t:"zebra",e:"🦓",g:"zèbre"},{k:"w",t:"casa",e:"🏠",g:"maison"},{k:"w",t:"rosa",e:"🌹",g:"rose"},{k:"w",t:"zoo",e:"🦁",g:"zoo"},
+   {k:"f",t:"La zebra viu al zoo.",e:"🦓🦁",g:"Le zèbre vit au zoo."}]},
+  {id:"x",label:"X / IX",art:"sz",items:[
+   {k:"s",t:"xa"},{k:"s",t:"xo"},{k:"s",t:"xu"},
+   {k:"w",t:"xocolata",e:"🍫",g:"chocolat"},{k:"w",t:"peix",e:"🐟",g:"poisson"},{k:"w",t:"caixa",e:"📦",g:"boîte"},{k:"w",t:"xai",e:"🐑",g:"agneau"},
+   {k:"f",t:"El xai menja xocolata.",e:"🐑🍫",g:"L'agneau mange du chocolat."}]},
+  {id:"tx",label:"TX",art:"sz",items:[
+   {k:"s",t:"txa"},{k:"s",t:"txe"},
+   {k:"w",t:"cotxe",e:"🚗",g:"voiture"},{k:"w",t:"fletxa",e:"🏹",g:"flèche"},{k:"w",t:"cartutxera",e:"✏️",g:"trousse"},
+   {k:"f",t:"El cotxe és vermell.",e:"🚗",g:"La voiture est rouge."}]},
+  {id:"j",label:"J / G",art:"sz",voiced:true,items:[
+   {k:"s",t:"ja"},{k:"s",t:"jo"},{k:"s",t:"gi"},
+   {k:"w",t:"joguina",e:"🧸",g:"jouet"},{k:"w",t:"platja",e:"🏖️",g:"plage"},{k:"w",t:"formatge",e:"🧀",g:"fromage"},{k:"w",t:"girafa",e:"🦒",g:"girafe"},
+   {k:"f",t:"La girafa és a la platja.",e:"🦒🏖️",g:"La girafe est à la plage."}]},
+  {id:"r",label:"R / RR",art:"r",voiced:true,items:[
+   {k:"s",t:"ra"},{k:"s",t:"rro"},
+   {k:"w",t:"ratolí",e:"🐭",g:"souris"},{k:"w",t:"terra",e:"🌍",g:"terre"},{k:"w",t:"gerro",e:"🏺",g:"vase"},
+   {k:"f",t:"El ratolí corre.",e:"🐭💨",g:"La souris court."}]},
+  {id:"ny",label:"NY",art:"ny",voiced:true,items:[
+   {k:"s",t:"nya"},{k:"s",t:"nyo"},
+   {k:"w",t:"pinya",e:"🍍",g:"ananas"},{k:"w",t:"muntanya",e:"⛰️",g:"montagne"},{k:"w",t:"canya",e:"🎋",g:"canne"},
+   {k:"f",t:"La muntanya és alta.",e:"⛰️",g:"La montagne est haute."}]}
+ ]
+};
+const LANGS={pl:{name:"Polski",flag:"🇵🇱",tts:"pl-PL"},es:{name:"Español",flag:"🇪🇸",tts:"es-ES"},ca:{name:"Català",flag:"CA",tts:"ca-ES"}};
+
+// Exercises from Polish / Spanish logopedic home-exercise brochures
+const GYM=[
+ {id:"malarz",e:"🖌️",seq:["l","p2"],ms:900,n:{fr:"Le peintre",pl:"Malarz"},
+  d:{fr:"Bouche bien ouverte. Le bout de la langue « peint » le plafond de la bouche, des dents du haut vers le fond.",pl:"Buzia szeroko otwarta. Czubek języka maluje sufit buzi – od górnych zębów do tyłu."}},
+ {id:"winda",e:"🛗",seq:["lopen","open"],ms:700,n:{fr:"L'ascenseur",pl:"Winda"},
+  d:{fr:"Bouche ouverte. La langue monte derrière les dents du haut, puis descend derrière les dents du bas.",pl:"Buzia otwarta. Język jedzie do góry za górne zęby, potem w dół za dolne."}},
+ {id:"lozko",e:"🛏️",seq:["open","open"],ms:1500,n:{fr:"La langue au lit",pl:"Język w łóżeczku"},
+  d:{fr:"Bouche entrouverte, la langue large reste couchée tout au fond de la bouche, derrière les dents du bas. Tiens 5 secondes. (Bon exercice contre le zozotement.)",
+     pl:"Buzia lekko otwarta, szeroki język leży na dnie buzi za dolnymi zębami. Wytrzymaj 5 sekund."}},
+ {id:"lll",e:"🎵",seq:["lopen","open"],ms:260,n:{fr:"La-la-la rapide",pl:"Szybkie l-l-l"},
+  d:{fr:"Bouche grande ouverte, dis vite « l-l-l-l » : la langue tape derrière les dents du haut.",pl:"Buzia szeroko otwarta, mów szybko „l-l-l-l” – język stuka za górnymi zębami."}},
+ {id:"kon",e:"🐴",seq:["click","open"],ms:420,n:{fr:"Le petit cheval",pl:"Konik"},
+  d:{fr:"Colle la langue au palais puis décolle-la d'un coup : clac-clac, comme les sabots d'un cheval.",pl:"Przyklej język do podniebienia i oderwij: kląskanie jak kopytka konika."}},
+ {id:"usmiech",e:"😁",seq:["smile","kiss"],ms:800,n:{fr:"Sourire – bisou",pl:"Uśmiech – dzióbek"},
+  d:{fr:"Grand sourire en montrant les dents, puis lèvres en avant pour un bisou. Alterne.",pl:"Szeroki uśmiech, potem usta w dzióbek. Na zmianę."}},
+ {id:"kotek",e:"🐱",seq:["out","rest"],ms:600,n:{fr:"Le chat qui boit",pl:"Kotek pije mleko"},
+  d:{fr:"Sors la langue large et rentre-la, comme un chat qui lape son lait.",pl:"Wysuwaj szeroki język i chowaj – jak kotek, który pije mleko."}},
+ {id:"swieca",e:"🕯️",blow:true,n:{fr:"Souffle la bougie",pl:"Zdmuchnij świeczkę"},
+  d:{fr:"Souffle longtemps et doucement au milieu de la bouche pour éteindre la bougie. Garde le souffle plus d'une seconde !",
+     pl:"Dmuchaj długo i równo środkiem buzi, żeby zgasić świeczkę. Dmuchaj dłużej niż sekundę!"}}
+];
+
+/* ===================== STATE ===================== */
+let ui = load("ui","fr");
+let stats = load("stats",{});
+const S={lang:"pl",sound:null,level:"s",idx:0,mode:"repeat",items:[],done:new Set(),busy:false,blob:null,blobUrl:null};
+function load(k,d){try{const v=localStorage.getItem("papuga_"+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem("papuga_"+k,JSON.stringify(v))}catch(e){}}
+const $=id=>document.getElementById(id);
+const tt=k=>T[ui][k];
+
+/* ===================== MOUTH SVG ===================== */
+function mouthSVG(id){
+ return `<svg viewBox="40 40 260 170" id="${id}" aria-label="schéma bouche">
+  <defs><linearGradient id="tg_${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f06b7f"/><stop offset="1" stop-color="#d84a62"/></linearGradient></defs>
+  <rect x="40" y="40" width="260" height="170" fill="#fde3d6"/>
+  <path d="M90,48 L250,48 L262,80 L246,88 L238,94 Q228,86 214,85 Q184,68 150,72 Q115,77 92,102 Z" fill="#f6c3b4" stroke="#c98b7c" stroke-width="1.5"/>
+  <text x="150" y="62" font-size="9" fill="#9a5b4c" text-anchor="middle" class="lbl" data-l="palate"></text>
+  <path id="${id}_cav" d="" fill="#7d2f3d"/>
+  <path id="${id}_chin" d="" fill="#f6c3b4" stroke="#c98b7c" stroke-width="1.5"/>
+  <polygon points="234,96 244,98 243,122 236,121" fill="#fff" stroke="#bbb"/>
+  <g id="${id}_low"><polygon points="231,148 240,148 241,126 234,124" fill="#fff" stroke="#bbb"/></g>
+  <path id="${id}_tng" d="" fill="url(#tg_${id})" stroke="#b33a50" stroke-width="1.5"/>
+  <path id="${id}_ulip" d="" fill="#d9536f"/>
+  <path id="${id}_llip" d="" fill="#d9536f"/>
+  <path id="${id}_air" d="" stroke="#2a9fd6" stroke-width="4" fill="none" stroke-dasharray="7 6" stroke-linecap="round" class="air"/>
+  <text x="218" y="80" font-size="8" fill="#9a5b4c" class="lbl" data-l="ridge"></text>
+  <text id="${id}_bee" x="70" y="180" font-size="18" style="display:none">🐝</text>
+ </svg>`;
+}
+const LBL={fr:{palate:"palais",ridge:"la bosse"},pl:{palate:"podniebienie",ridge:"wałek"}};
+const MSTATE={};
+function mkState(){const a=ART.rest;return {pts:a.pts.map(p=>p.slice()),jaw:a.jaw,out:0,smile:0,ld:0,air:"",trill:false,bee:false,anim:0}}
+function crPath(p){const n=p.length;let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+ for(let i=0;i<n;i++){const p0=p[(i-1+n)%n],p1=p[i],p2=p[(i+1)%n],p3=p[(i+2)%n];
+  const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+  d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;}
+ return d+"Z";}
+function drawMouth(id,st,t){
+ const j=st.jaw;
+ let pts=st.pts;
+ if(st.trill){const dy=Math.sin(t/28)*4;pts=pts.map((p,i)=>i===5||i===4?[p[0],p[1]+dy*(i===5?1:.5)]:p)}
+ $(id+"_tng").setAttribute("d",crPath(pts));
+ $(id+"_low").setAttribute("transform",`translate(0,${j})`);
+ $(id+"_cav").setAttribute("d",`M92,102 Q115,77 150,72 Q184,68 214,85 Q228,86 238,96 L246,${118+j*.4} L244,${150+j} Q205,${186+j} 120,${194+j*.3} L92,196 Z`);
+ $(id+"_chin").setAttribute("d",`M60,210 L60,198 Q140,${198+j*.4} 205,${190+j} Q236,${172+j} ${246},${152+j} Q262,${170+j} 258,${210} Z`);
+ const ux=262+st.out*12-st.smile*6, uy=118;
+ $(id+"_ulip").setAttribute("d",`M244,86 C256,88 ${ux},100 ${ux-1},${uy} Q${ux-6},${uy+5} 244,${uy+2} Z`);
+ const ly=128+j*.9-st.ld*10, lx=262+st.out*12-st.smile*6-st.ld*14;
+ $(id+"_llip").setAttribute("d",`M${244-st.ld*4},${ly} Q${lx-4},${ly-4} ${lx},${ly+4} C${lx+1},${ly+16} 258,${ly+26} 246,${ly+30} Z`);
+ const air=$(id+"_air");air.setAttribute("d",st.air||"");air.style.display=st.air?"":"none";
+ const bee=$(id+"_bee");bee.style.display=st.bee?"":"none";
+ if(st.bee)bee.setAttribute("transform",`translate(${Math.sin(t/40)*1.5},${Math.cos(t/33)*1.5})`);
+ const airOff=(t/25)%26;air.style.strokeDashoffset=(-airOff).toFixed(1);
+}
+function mountMouth(host,id){
+ $(host).innerHTML=mouthSVG(id);
+ document.querySelectorAll(`#${id} .lbl`).forEach(el=>el.textContent=LBL[ui][el.dataset.l]);
+ MSTATE[id]=mkState();drawMouth(id,MSTATE[id],0);
+}
+let rafOn=false;
+function loop(t){for(const id in MSTATE){if($(id))drawMouth(id,MSTATE[id],t)}requestAnimationFrame(loop)}
+function animTo(id,key,ms,extra){
+ const st=MSTATE[id];if(!st)return Promise.resolve();
+ const tgt=ART[key];const from={pts:st.pts.map(p=>p.slice()),jaw:st.jaw,out:st.out,smile:st.smile,ld:st.ld};
+ const my=++st.anim;st.air="";st.trill=false;
+ return new Promise(res=>{const t0=performance.now();
+  function step(now){if(st.anim!==my)return res();
+   let k=Math.min(1,(now-t0)/ms);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+   st.pts=from.pts.map((p,i)=>[p[0]+(tgt.pts[i][0]-p[0])*k,p[1]+(tgt.pts[i][1]-p[1])*k]);
+   for(const f of["jaw","out","smile","ld"])st[f]=from[f]+(tgt[f]-from[f])*k;
+   if(k<1)requestAnimationFrame(step);else{st.air=tgt.air||"";st.trill=!!tgt.trill;st.bee=!!(extra&&extra.voiced);res()}}
+  requestAnimationFrame(step)});
+}
+async function showArt(id,key,voiced){const st=MSTATE[id];if(!st)return;st.bee=false;await animTo(id,"rest",250);await animTo(id,key,850,{voiced})}
+let seqToken=0;
+async function playSeq(id,seq,ms){const my=++seqToken;let i=0;
+ while(my===seqToken&&$(id)){await animTo(id,seq[i%seq.length],ms);await wait(ms*.35);i++}}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ===================== SPEECH (model voice) ===================== */
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices()}catch(e){}}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function pickVoice(tag){const p=tag.slice(0,2).toLowerCase();
+ return voices.find(v=>v.lang&&v.lang.replace("_","-").toLowerCase()===tag.toLowerCase())||voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(p))}
+let warnedVoice={};
+function speak(text,lang,rate){
+ return new Promise(res=>{
+  if(!("speechSynthesis" in window))return res();
+  const tag=LANGS[lang].tts;const v=pickVoice(tag);
+  if(!v&&voices.length&&!warnedVoice[lang]){warnedVoice[lang]=1;toast(tt("noVoice"))}
+  const u=new SpeechSynthesisUtterance(text.replace(" – ",", ... "));u.lang=tag;if(v)u.voice=v;u.rate=rate||.75;u.pitch=1.05;
+  let done=false;const fin=()=>{if(!done){done=true;res()}};
+  u.onend=fin;u.onerror=fin;setTimeout(fin,1200+text.length*220);
+  try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){fin()}
+ });
+}
+
+/* ===================== MEDIA ===================== */
+let camStream=null,micStream=null,recorder=null,recTimer=null,recRaf=null,unlocked=false;
+async function getCam(){
+ if(camStream)return camStream;
+ camStream=await navigator.mediaDevices.getUserMedia({audio:true,video:{facingMode:"user",width:{ideal:640},height:{ideal:480}}});
+ micStream=new MediaStream(camStream.getAudioTracks());
+ return camStream;
+}
+async function getMic(){
+ if(micStream&&micStream.getAudioTracks().some(t=>t.readyState==="live"))return micStream;
+ micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+ return micStream;
+}
+async function attachCam(boxId){
+ const box=$(boxId);
+ try{const s=await getCam();
+  box.innerHTML='<video autoplay playsinline muted></video><div class="guide"></div>';
+  const v=box.querySelector("video");v.srcObject=s;v.muted=true;await v.play().catch(()=>{});
+ }catch(e){toast(tt("noCam"))}
+}
+function reattachCam(boxId){if(camStream){const box=$(boxId);
+ box.innerHTML='<video autoplay playsinline muted></video><div class="guide"></div>';
+ const v=box.querySelector("video");v.srcObject=camStream;v.play().catch(()=>{})}
+ else $(boxId).innerHTML=`<div class="ph">${tt("camOff")}</div>`}
+function unlockAudio(){
+ if(unlocked)return;unlocked=true;
+ const p=$("player");p.src="data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAAAAE00QSBtcDQyaXNvbQAAAAhmcmVlAAAAAA==";p.play().catch(()=>{});
+ try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}
+}
+function pickMime(){const c=["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"];
+ if(!window.MediaRecorder)return null;for(const m of c){try{if(MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ""}
+
+/* ===================== NAV ===================== */
+function go(id){
+ seqToken++;stopBlow();
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));
+ window.scrollTo(0,0);
+ if(id==="home")renderHome();
+ if(id==="sounds")renderSounds();
+ if(id==="gym")renderGym();
+}
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+function applyTexts(){
+ document.querySelectorAll("[data-t]").forEach(el=>{const v=T[ui][el.dataset.t];if(typeof v==="string")el.textContent=v});
+ document.querySelectorAll("[data-ui]").forEach(b=>b.classList.toggle("on",b.dataset.ui===ui));
+ document.documentElement.lang=ui;
+}
+document.querySelectorAll("[data-ui]").forEach(b=>b.onclick=()=>{ui=b.dataset.ui;save("ui",ui);applyTexts();renderHome()});
+
+function renderHome(){
+ $("langGrid").innerHTML=Object.entries(LANGS).map(([k,l])=>`<button class="tile" data-lang="${k}">
+  <div class="big">${k==="ca"?'<span class="flag-ca"></span>':l.flag}</div><div class="sub" style="font-size:1.15rem;font-weight:700;color:var(--ink)">${l.name}</div>
+  <div class="sub">${SOUNDS[k].map(s=>s.label.split(" ")[0]).join(" · ")}</div></button>`).join("");
+ document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{unlockAudio();S.lang=b.dataset.lang;go("sounds")});
+}
+$("toGym").onclick=()=>{unlockAudio();go("gym")};
+
+function starStr(lang,id){const s=(stats[lang]||{})[id];const n=s?Math.min(5,Math.floor(s.ok/3)):0;return "⭐".repeat(n)+"☆".repeat(5-n)}
+function renderSounds(){
+ $("soundsTitle").textContent=`${tt("soundsOf")} ${LANGS[S.lang].name}`;
+ $("soundGrid").innerHTML=SOUNDS[S.lang].map(s=>{
+  const ex=s.items.find(i=>i.k==="w");
+  return `<button class="tile" data-snd="${s.id}"><div class="big">${s.label}</div>
+   <div class="sub">${ex?ex.e+" "+ex.t:""}</div><div class="stars">${starStr(S.lang,s.id)}</div></button>`}).join("");
+ document.querySelectorAll("[data-snd]").forEach(b=>b.onclick=()=>openSound(b.dataset.snd));
+}
+
+/* ===================== PRACTICE ===================== */
+function curSound(){return SOUNDS[S.lang].find(s=>s.id===S.sound)}
+function openSound(id){
+ S.sound=id;const snd=curSound();
+ const levels=["s","w","p","f"].filter(k=>snd.items.some(i=>i.k===k&&(k!=="p"||i.e)));
+ if(!levels.includes(S.level))S.level=levels[0];
+ $("levelChips").innerHTML=levels.map(k=>`<button class="pill" data-lvl="${k}">${T[ui].lvl[k]}</button>`).join("");
+ document.querySelectorAll("[data-lvl]").forEach(b=>b.onclick=()=>{S.level=b.dataset.lvl;startLevel()});
+ $("pTitle").textContent=`${snd.label} · ${LANGS[S.lang].name}`;
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="practice"));window.scrollTo(0,0);
+ mountMouth("mouthHost","pm");
+ const tip=ART_TIP[snd.art][ui]+(snd.note?" "+snd.note[ui]:"")+(snd.voiced?` <br><span class="bee">🐝</span> ${tt("voiced")}`:"");
+ $("artTip").innerHTML=tip;
+ reattachCam("camBox");
+ setMode(S.mode);
+ startLevel();
+ showArt("pm",snd.art,snd.voiced);
+}
+function startLevel(){
+ const snd=curSound();
+ S.items=snd.items.filter(i=>i.k===S.level&&(i.k!=="p"||i.e));S.idx=0;S.done=new Set();
+ document.querySelectorAll("[data-lvl]").forEach(b=>b.classList.toggle("on",b.dataset.lvl===S.level));
+ showItem();
+}
+function setMode(m){S.mode=m;$("modeRepeat").classList.toggle("on",m==="repeat");$("modeRead").classList.toggle("on",m==="read");if(S.items.length)showItem()}
+$("modeRepeat").onclick=()=>setMode("repeat");$("modeRead").onclick=()=>setMode("read");
+function showItem(){
+ const it=S.items[S.idx];if(!it)return;
+ $("wEmo").textContent=it.e||"🗣️";
+ $("wText").textContent=it.t;
+ $("wGloss").textContent=ui==="fr"?(it.g||""):"";
+ $("result").classList.remove("on");
+ $("modelSay").textContent=it.t;
+ $("status").textContent=S.mode==="repeat"?tt("stListen").replace("…"," : 🔊"):tt("stReadTurn");
+ $("btnListen").style.display=S.mode==="repeat"?"":"none";
+ $("dots").innerHTML=S.items.map((_,i)=>`<i class="${i===S.idx?"cur":S.done.has(i)?"done":""}"></i>`).join("");
+}
+$("btnListen").onclick=async()=>{
+ unlockAudio();if(S.busy)return;S.busy=true;
+ const snd=curSound(),it=S.items[S.idx];
+ $("status").textContent=tt("stListen");
+ showArt("pm",snd.art,snd.voiced);
+ await speak(it.t,S.lang);
+ $("status").textContent=tt("stYourTurn");S.busy=false;
+};
+$("replayAnim").onclick=()=>{const s=curSound();showArt("pm",s.art,s.voiced)};
+$("camBtn").onclick=()=>attachCam("camBox");
+
+$("btnRec").onclick=async()=>{
+ unlockAudio();
+ if(recorder&&recorder.state==="recording"){stopRec();return}
+ if(S.busy)return;
+ try{await getMic()}catch(e){toast(tt("noMic"));return}
+ const mime=pickMime();
+ if(mime===null){toast("MediaRecorder ✗");return}
+ const chunks=[];
+ try{recorder=new MediaRecorder(micStream,mime?{mimeType:mime}:undefined)}catch(e){recorder=new MediaRecorder(micStream)}
+ recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ recorder.onstop=()=>{
+  $("btnRec").classList.remove("live");$("recLabel").textContent=tt("record");$("recProg").style.width="0";cancelAnimationFrame(recRaf);
+  S.blob=new Blob(chunks,{type:recorder.mimeType||mime||"audio/mp4"});
+  if(S.blobUrl)URL.revokeObjectURL(S.blobUrl);S.blobUrl=URL.createObjectURL(S.blob);
+  compareFlow();
+ };
+ recorder.start();
+ $("btnRec").classList.add("live");$("recLabel").textContent=tt("stop");$("status").textContent=tt("stRec");
+ const it=S.items[S.idx];const maxMs=it.k==="f"?6000:it.k==="p"?4500:3500;const t0=performance.now();
+ const tick=()=>{const k=Math.min(1,(performance.now()-t0)/maxMs);$("recProg").style.width=(k*100)+"%";if(k<1)recRaf=requestAnimationFrame(tick)};tick();
+ recTimer=setTimeout(stopRec,maxMs);
+};
+function stopRec(){clearTimeout(recTimer);if(recorder&&recorder.state==="recording")recorder.stop()}
+
+function playKid(){
+ return new Promise(res=>{
+  const p=$("player");p.src=S.blobUrl;p.onended=()=>res(true);p.onerror=()=>res(false);
+  p.play().then(()=>{}).catch(()=>{toast(tt("tapPlay"));res(false)});
+  setTimeout(()=>res(true),9000);
+ });
+}
+async function compareFlow(){
+ S.busy=true;const snd=curSound(),it=S.items[S.idx];
+ $("result").classList.add("on");
+ $("sideKid").classList.add("play");$("sideModel").classList.remove("play");
+ $("status").textContent=tt("stKid");
+ await wait(250);await playKid();
+ await wait(350);
+ $("sideKid").classList.remove("play");$("sideModel").classList.add("play");
+ $("status").textContent=tt("stModel");
+ showArt("pm",snd.art,snd.voiced);
+ await speak(it.t,S.lang);
+ $("sideModel").classList.remove("play");
+ $("status").textContent=tt("stCompare");
+ S.busy=false;
+}
+$("replayKid").onclick=async()=>{if(!S.blobUrl)return;$("sideKid").classList.add("play");await playKid();$("sideKid").classList.remove("play")};
+$("replayModel").onclick=async()=>{const s=curSound();$("sideModel").classList.add("play");showArt("pm",s.art,s.voiced);await speak(S.items[S.idx].t,S.lang);$("sideModel").classList.remove("play")};
+function bump(ok){const s=stats[S.lang]=stats[S.lang]||{};const r=s[S.sound]=s[S.sound]||{ok:0,tries:0};r.tries++;if(ok)r.ok++;save("stats",stats)}
+$("rateOk").onclick=()=>{bump(true);S.done.add(S.idx);confetti();nextItem()};
+$("rateAgain").onclick=()=>{bump(false);$("result").classList.remove("on");$("status").textContent=S.mode==="repeat"?tt("stYourTurn"):tt("stReadTurn")};
+$("btnNext").onclick=()=>nextItem();
+function nextItem(){
+ if(S.idx<S.items.length-1){S.idx++;showItem()}
+ else{$("status").textContent=tt("stEnd");confetti(true);
+  const lv=["s","w","p","f"].filter(k=>curSound().items.some(i=>i.k===k&&(k!=="p"||i.e)));const n=lv[lv.indexOf(S.level)+1];
+  setTimeout(()=>{if(n){S.level=n;startLevel()}else{S.idx=0;showItem()}},1800)}
+}
+
+/* ===================== GYM ===================== */
+function renderGym(){
+ $("gymGrid").innerHTML=GYM.map(g=>`<button class="tile" data-gx="${g.id}"><div class="big">${g.e}</div><div class="sub" style="font-weight:700;color:var(--ink)">${g.n[ui]}</div></button>`).join("");
+ document.querySelectorAll("[data-gx]").forEach(b=>b.onclick=()=>openGym(b.dataset.gx));
+}
+let gxCount=0,gxTarget=10;
+function openGym(id){
+ const g=GYM.find(x=>x.id===id);
+ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="gymEx"));window.scrollTo(0,0);
+ $("gxTitle").textContent=`${g.e} ${g.n[ui]}`;$("gxDesc").textContent=g.d[ui];
+ reattachCam("gxCamBox");
+ gxCount=0;gxTarget=g.blow?3:10;updCount();
+ if(g.blow){$("gxMouthHost").innerHTML="";delete MSTATE.gm;$("gxCandle").style.display="";$("flame").classList.remove("out");$("gxStart").style.display="";$("gxDone").style.display="none"}
+ else{$("gxCandle").style.display="none";$("gxStart").style.display="none";$("gxDone").style.display="";mountMouth("gxMouthHost","gm");playSeq("gm",g.seq,g.ms)}
+}
+function updCount(){$("gxCount").textContent=`${gxCount} / ${gxTarget} ${tt("reps")}`}
+$("gxDone").onclick=()=>{gxCount++;updCount();if(gxCount>=gxTarget){confetti(true);gxCount=0;setTimeout(updCount,1500)}else confetti()};
+$("gxCamBtn").onclick=()=>attachCam("gxCamBox");
+
+let actx=null,blowRaf=null,blowSrc=null;
+$("gxStart").onclick=async()=>{
+ unlockAudio();
+ try{await getMic()}catch(e){toast(tt("noMic"));return}
+ $("flame").classList.remove("out");
+ actx=actx||new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+ if(blowSrc)try{blowSrc.disconnect()}catch(e){}
+ blowSrc=actx.createMediaStreamSource(micStream);const an=actx.createAnalyser();an.fftSize=1024;blowSrc.connect(an);
+ const buf=new Float32Array(an.fftSize);let held=0,last=performance.now();
+ const tick=now=>{an.getFloatTimeDomainData(buf);let s=0;for(const x of buf)s+=x*x;const rms=Math.sqrt(s/buf.length);
+  const lvl=Math.min(1,rms*12);$("meterBar").style.width=(lvl*100)+"%";
+  const dt=now-last;last=now;held=lvl>.35?held+dt:Math.max(0,held-dt*2);
+  $("flame").style.transform=`scale(${1-Math.min(.6,held/2200)},${1-Math.min(.5,held/2200)}) skewX(${lvl*25}deg)`;
+  if(held>1200){$("flame").classList.add("out");$("meterBar").style.width="0";gxCount++;updCount();toast(tt("blowOut"));confetti(true);stopBlow();return}
+  blowRaf=requestAnimationFrame(tick)};
+ blowRaf=requestAnimationFrame(tick);
+};
+function stopBlow(){cancelAnimationFrame(blowRaf);if(blowSrc){try{blowSrc.disconnect()}catch(e){}blowSrc=null}}
+
+/* ===================== FX ===================== */
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3200)}
+function confetti(big){
+ const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+ const N=big?140:50,cols=["#2bb673","#ffc531","#e8483f","#0e6e8c","#a259ff"];
+ const P=Array.from({length:N},()=>({x:innerWidth/2+(Math.random()-.5)*200,y:innerHeight*.45,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,
+  s:Math.random()*8+4,c:cols[Math.random()*cols.length|0],r:Math.random()*6}));
+ let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.r+=.2;
+  x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+  if(++f<90)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})();
+}
+
+/* ===================== INIT ===================== */
+applyTexts();renderHome();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
